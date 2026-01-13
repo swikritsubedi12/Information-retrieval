@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Search Results{% endblock %}
+
+{% block content %}
+  <form action="{% url 'search' %}" method="get">
+    <input type="hidden" id="stem_value" name="stem" value="{% if use_stemming %}1{% else %}0{% endif %}">
+    <div class="field-row">
+      <input type="text" name="q" value="{{ q }}" placeholder="Search by keyword (title, author, year, abstract)" required>
+      <label>
+        <input type="checkbox" id="stem_box" {% if use_stemming %}checked{% endif %} onclick="document.getElementById('stem_value').value = this.checked ? '1' : '0';">
+        Use stemming
+      </label>
+      <button type="submit">Search</button>
+    </div>
+  </form>
+
+  {% if not has_index %}
+    <div class="warn">
+      <strong>Index not found.</strong><br>
+      Run the crawler first:
+      <pre>python -m search_engine.crawler --seed "https://pureportal.coventry.ac.uk/en/organisations/ics-research-centre-for-computational-science-and-mathematical-mo/"</pre>
+    </div>
+  {% endif %}
+
+  <p class="helper">Query: <strong>{{ q }}</strong></p>
+
+  {% if q and results|length == 0 %}
+    <p>No results found.</p>
+  {% endif %}
+
+  {% for r in results %}
+    <div class="result">
+      <div class="result-title">
+        <a href="{{ r.publication_url }}" target="_blank" rel="noopener">{{ r.title }}</a>
+      </div>
+      <div class="meta">Year: {{ r.year }} | Score: {{ r.score }}</div>
+      <div class="meta">
+        Authors: {% if r.authors %}{{ r.authors|join:", " }}{% else %}(not found){% endif %}
+      </div>
+      {% if r.author_urls %}
+        <div class="meta">
+          Profiles:
+          {% for u in r.author_urls|slice:":4" %}
+            <a href="{{ u }}" target="_blank" rel="noopener">profile {{ forloop.counter }}</a>
+          {% endfor %}
+          {% if r.author_urls|length > 4 %} ... {% endif %}
+        </div>
+      {% endif %}
+      {% if r.abstract %}
+        <div class="meta">{{ r.abstract }}</div>
+      {% endif %}
+    </div>
+  {% endfor %}
+
+  <p class="footer-link"><a href="{% url 'home' %}">Back to home</a></p>
+{% endblock %}

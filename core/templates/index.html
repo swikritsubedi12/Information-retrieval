@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Search{% endblock %}
+
+{% block content %}
+  <p>Search publications from Coventry University's Research Centre for Computational Science and Mathematical Modelling.</p>
+
+  <form action="{% url 'search' %}" method="get">
+    <input type="hidden" id="stem_value" name="stem" value="0">
+    <div class="field-row">
+      <input type="text" name="q" placeholder="Search by keyword (title, author, year, abstract)" required>
+      <label>
+        <input type="checkbox" id="stem_box" onclick="document.getElementById('stem_value').value = this.checked ? '1' : '0';">
+        Use stemming
+      </label>
+      <button type="submit">Search</button>
+    </div>
+  </form>
+
+  <p class="helper">Tip: run the crawler first to build the index, then search.</p>
+{% endblock %}

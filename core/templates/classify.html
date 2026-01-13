@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Document Classification{% endblock %}
+
+{% block content %}
+  <p>This page predicts one label: <strong>Business</strong>, <strong>Entertainment</strong>, or <strong>Health</strong>.</p>
+
+  {% if not model_ready %}
+    <div class="warn">
+      <strong>Model not found.</strong><br>
+      Run:
+      <pre>python -m classifier.rss_collect --per-class 40
+python -m classifier.train</pre>
+    </div>
+  {% endif %}
+
+  <form method="post">
+    {% csrf_token %}
+    <textarea name="text" placeholder="Paste a sentence or paragraph here...">{{ text }}</textarea>
+    <div class="field-row" style="margin-top: 8px;">
+      <button type="submit">Predict</button>
+    </div>
+  </form>
+
+  {% if label %}
+    <div class="badge">Prediction: {{ label }}</div>
+  {% endif %}
+
+  <p class="footer-link"><a href="{% url 'home' %}">Back to home</a></p>
+{% endblock %}
